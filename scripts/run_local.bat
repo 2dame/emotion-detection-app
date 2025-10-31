@@ -81,7 +81,7 @@ if not exist "logs" (
 )
 
 REM Set environment variables
-set FLASK_APP=app
+set FLASK_APP=wsgi:app
 set FLASK_ENV=development
 set FLASK_DEBUG=1
 
