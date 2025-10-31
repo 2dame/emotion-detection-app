@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Error {{ error_code }} - Emotion Detection App{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="error-card text-center">
+                <div class="error-icon">
+                    {% if error_code == 404 %}
+                        <i class="bi bi-exclamation-triangle"></i>
+                    {% elif error_code == 500 %}
+                        <i class="bi bi-x-circle"></i>
+                    {% elif error_code == 400 %}
+                        <i class="bi bi-exclamation-circle"></i>
+                    {% else %}
+                        <i class="bi bi-question-circle"></i>
+                    {% endif %}
+                </div>
+                
+                <h1 class="error-code">{{ error_code }}</h1>
+                <h2 class="error-title">
+                    {% if error_code == 404 %}
+                        Page Not Found
+                    {% elif error_code == 500 %}
+                        Server Error
+                    {% elif error_code == 400 %}
+                        Bad Request
+                    {% else %}
+                        Error
+                    {% endif %}
+                </h2>
+                
+                <p class="error-message">{{ error_message }}</p>
+                
+                <div class="error-actions">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="bi bi-house me-2"></i>
+                        Go Home
+                    </a>
+                    <button onclick="history.back()" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Go Back
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - Emotion Detection App{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Back Button -->
+            <div class="mb-4">
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Back to Analysis
+                </a>
+            </div>
+
+            <!-- Results Card -->
+            <div class="results-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-graph-up me-2"></i>
+                        Analysis Results
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Analyzed Text -->
+                    <div class="analyzed-text mb-4">
+                        <h5>Analyzed Text:</h5>
+                        <div class="text-content">
+                            "{{ text }}"
+                        </div>
+                        <small class="text-muted">{{ result.text_length }} characters</small>
+                    </div>
+
+                    <!-- Main Result -->
+                    <div class="main-result mb-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="emotion-display">
+                                    <h4>Primary Emotion</h4>
+                                    <div class="emotion-badge emotion-{{ result.top_emotion }}">
+                                        {{ result.top_emotion.title() }}
+                                    </div>
+                                    <p class="emotion-description">{{ result.description }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="confidence-display">
+                                    <h4>Confidence</h4>
+                                    <div class="confidence-circle">
+                                        <span class="confidence-value">{{ result.confidence_percentage }}</span>
+                                    </div>
+                                    <p class="confidence-label">Confidence Level</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Emotion Distribution -->
+                    <div class="emotion-distribution">
+                        <h5>Emotion Distribution</h5>
+                        <div class="distribution-bars">
+                            {% for emotion, score in result.distribution.items() %}
+                            <div class="distribution-item">
+                                <div class="emotion-label">
+                                    <span class="emotion-name">{{ emotion.title() }}</span>
+                                    <span class="emotion-score">{{ "%.1f"|format(score * 100) }}%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar emotion-{{ emotion }}" 
+                                         style="width: {{ score * 100 }}%"
+                                         role="progressbar">
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Analysis Info -->
+                    <div class="analysis-info mt-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Analysis Source: {{ result.source.title() }}
+                                </small>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>
+                                    <span id="timestamp">Analyzed just now</span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons mt-4">
+                <div class="row">
+                    <div class="col-md-6">
+                        <button class="btn btn-outline-primary w-100" onclick="analyzeNew()">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            Analyze New Text
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-outline-secondary w-100" onclick="shareResults()">
+                            <i class="bi bi-share me-2"></i>
+                            Share Results
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function analyzeNew() {
+    window.location.href = "{{ url_for('index') }}";
+}
+
+function shareResults() {
+    const text = "{{ text }}";
+    const emotion = "{{ result.top_emotion }}";
+    const confidence = "{{ result.confidence_percentage }}";
+    
+    const shareText = `I analyzed this text: "${text}"\n\nPrimary Emotion: ${emotion} (${confidence} confidence)\n\nAnalyzed with Emotion Detection App`;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: 'Emotion Analysis Results',
+            text: shareText,
+            url: window.location.href
+        });
+    } else {
+        // Fallback: copy to clipboard
+        navigator.clipboard.writeText(shareText).then(() => {
+            alert('Results copied to clipboard!');
+        });
+    }
+}
+
+// Add current timestamp
+document.addEventListener('DOMContentLoaded', function() {
+    const timestamp = new Date().toLocaleString();
+    const timestampElement = document.querySelector('.analysis-info .text-muted:last-child');
+    if (timestampElement) {
+        timestampElement.innerHTML = `<i class="bi bi-clock me-1"></i>Analyzed on ${timestamp}`;
+    }
+});
+</script>
+{% endblock %}
