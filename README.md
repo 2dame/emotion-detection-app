@@ -1,196 +1,229 @@
-# Emotion Detection App
+# IBM Emotion Detection App (Watson NLP)
 
-A production-ready Flask web application that performs emotion analysis using IBM Watson Natural Language Understanding. This project is suitable for IBM AI Engineering and IBM Full Stack Developer certificate submissions.
+A Flask-based web application that analyzes text input and detects emotions using IBM Watson NLP services. This project is part of the IBM Full-Stack Developer Coursera Capstone.
 
-## Features
+## 🎯 Project Overview
 
-- Real-time emotion analysis of input text (joy, sadness, anger, fear, disgust, neutral)
-- IBM Watson NLU integration with safe mock fallback for local/dev
-- Modern responsive UI with clean templates and custom CSS
-- Production-minded: error handling, logging, Docker/Heroku config
-- Tests with pytest and coverage targets
-- Code quality via black, isort, flake8
+This application provides an API endpoint that accepts text input and returns emotion scores for five emotions:
+- **Anger**
+- **Disgust**
+- **Fear**
+- **Joy**
+- **Sadness**
 
-## Architecture
+The API also identifies the **dominant emotion** from the input text.
+
+## 📁 Project Structure
 
 ```
-emotion-detection-app/
-  app/                    # Main application package
-    __init__.py          # Flask app factory
-    config.py            # Configuration management
-    nlp_client.py        # IBM Watson NLP client (with mock fallback)
-    routes.py            # Flask routes and error handlers
-    services/
-      emotion_service.py # Business logic layer
-    templates/           # Jinja2 templates (base/index/result/error)
-    static/
-      styles.css         # Custom CSS
-  tests/                 # Test suite
-  scripts/               # Dev helpers (Windows + Unix)
-  requirements.txt       # Python dependencies
-  pyproject.toml         # Project/test/lint/format config
-  Dockerfile             # Container configuration
-  Procfile               # Heroku deployment
-  README.md              # This file
+emotion_detection_app/
+│
+├── emotion_detector.py       # Core emotion detection logic
+├── __init__.py                # Package initialization
+├── server.py                  # Flask server with API routes
+├── test_emotion_detector.py   # Pytest test suite
+├── requirements.txt           # Python dependencies
+└── README.md                  # Project documentation
 ```
 
-## Quick Start
+## 🚀 Installation
 
 ### Prerequisites
+- Python 3.8 or higher
+- pip (Python package installer)
 
-- Python 3.10 or higher (3.10–3.12 recommended)
-- Git
+### Setup Steps
 
-### One-Command Setup
+1. **Clone or download this repository**
 
-- Windows (PowerShell/CMD): run `scripts\run_local.bat`
-- macOS/Linux: run `bash scripts/run_local.sh`
+2. **Create a virtual environment (recommended)**
+   ```bash
+   python -m venv venv
+   ```
 
-This will create a venv, install dependencies, run quality checks, run tests, and start the app.
+3. **Activate the virtual environment**
+   - On Windows:
+     ```bash
+     venv\Scripts\activate
+     ```
+   - On macOS/Linux:
+     ```bash
+     source venv/bin/activate
+     ```
 
-Open your browser to `http://localhost:5000`.
+4. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-### Manual Setup
+5. **Set up Watson API credentials (optional)**
+   - If you have IBM Watson API credentials, set them as environment variables:
+     ```bash
+     export WATSON_API_KEY=your_api_key_here
+     export WATSON_NLP_URL=your_watson_url_here
+     ```
+   - If not set, the app will use mock emotion detection logic.
+
+## 🏃 Running the Application
+
+### Start the Flask Server
 
 ```bash
-# Create virtual environment
-python3 -m venv venv
-# Windows: venv\Scripts\activate
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# (Optional) Run tests
-pytest tests/ -v
-
-# Start the application
-export FLASK_APP=app
-export FLASK_ENV=development
-python -m flask run --host 0.0.0.0 --port 5000
+python server.py
 ```
 
-## Configuration
+The server will start on `http://localhost:5000`
 
-Create a `.env` file in the project root:
+### API Endpoints
 
-```env
-# Flask Configuration
-SECRET_KEY=your-secret-key-here
-FLASK_ENV=development
-FLASK_DEBUG=True
+#### 1. Root Endpoint
+- **URL**: `/`
+- **Method**: GET
+- **Response**: `"Emotion Detector running."`
 
-# IBM Watson NLP Configuration (Optional)
-WATSON_URL=https://api.us-south.natural-language-understanding.watson.cloud.ibm.com/instances/YOUR_INSTANCE_ID
-WATSON_API_KEY=your_api_key_here
+#### 2. Emotion Detection Endpoint
+- **URL**: `/emotionDetector`
+- **Method**: POST
+- **Content-Type**: `application/x-www-form-urlencoded`
+- **Parameters**:
+  - `text` (required): The text to analyze for emotions
 
-# Logging
-LOG_LEVEL=INFO
+**Example Request:**
+```bash
+curl -X POST http://localhost:5000/emotionDetector \
+  -d "text=I am so happy and excited today!"
 ```
 
-IBM Watson setup is optional. Without credentials, the app uses a deterministic mock response suitable for development and testing.
-
-## API Usage
-
-Analyze Emotion (POST `/analyze`)
-
-Request (JSON):
-
+**Example Response:**
 ```json
 {
-  "text": "I am so excited about this amazing project!"
+  "anger": 0.0,
+  "disgust": 0.0,
+  "fear": 0.0,
+  "joy": 0.85,
+  "sadness": 0.0,
+  "dominant_emotion": "joy"
 }
 ```
 
-Response (JSON):
-
+**Error Response (Empty Text):**
 ```json
 {
-  "top_emotion": "joy",
-  "confidence": 0.85,
-  "distribution": { "joy": 0.85, "sadness": 0.05, "anger": 0.03, "fear": 0.02, "disgust": 0.02, "neutral": 0.03 },
-  "source": "watson",
-  "text_length": 42,
-  "description": "A feeling of great pleasure and happiness",
-  "confidence_percentage": "85.0%"
+  "error": "Invalid text! Please try again."
 }
 ```
+Status Code: 400
 
-Form submissions are also supported and will render an HTML result page.
+## 🧪 Testing
 
-## Deployment
-
-### Heroku
-
-1. `heroku create your-app-name`
-2. Set environment variables: `SECRET_KEY`, `WATSON_URL`, `WATSON_API_KEY`
-3. Deploy: `git push heroku main`
-
-### Docker
+### Run All Tests
 
 ```bash
-docker build -t emotion-detection-app .
-docker run -p 8000:8000 -e SECRET_KEY=your-key emotion-detection-app
+pytest -v
 ```
 
-### Local Production
+### Run Tests with Coverage
 
 ```bash
-pip install gunicorn
-gunicorn --bind 0.0.0.0:8000 --workers 4 app:app
+pytest --cov=emotion_detector --cov-report=html
 ```
 
-## Development
+### Test Cases Covered
+
+- Happy text detection
+- Sad text detection
+- Angry text detection
+- Fearful text detection
+- Neutral text handling
+- Empty string validation
+- Whitespace-only validation
+- Response structure validation
+
+## 🔍 Code Quality
+
+### Run Pylint
 
 ```bash
-# Format
-black app/ tests/ --line-length 88
-
-# Sort imports
-isort app/ tests/ --profile black
-
-# Lint
-flake8 app/ tests/ --max-line-length=88
+pylint server.py emotion_detector.py
 ```
 
-## IBM Grading Checklist
+**Expected Score**: ≥ 8.0/10
 
-- [x] Python 3.10+
-- [x] Modular Flask backend with proper structure
-- [x] HTML/CSS frontend with templates and styling
-- [x] Error handling for 400/404/500
-- [x] Unit tests with high coverage
-- [x] One-command run scripts (Windows + Unix)
-- [x] Linting/formatting configured
-- [x] Deployment configs (Dockerfile, Procfile, runtime.txt)
-- [x] MIT License included
-- [x] IBM Watson integration with mock fallback
+### Fix Common Issues
 
-## Contributing
+If pylint reports issues, review and fix:
+- Missing docstrings
+- Line length violations
+- Unused imports
+- Code style inconsistencies
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature-name`
-3. Make changes and add tests
-4. Run tests: `pytest tests/ -v`
-5. Run quality checks
-6. Commit and push; open a PR
+## 📸 Coursera Capstone Screenshots Guide
 
-## License
+### Task 1: Project Structure
+**Screenshot**: File explorer showing all 6 required files in the project directory.
 
-MIT License — see `LICENSE`.
+### Task 2: Running the Server
+**Command**: `python server.py`
+**Screenshot**: Terminal showing "Running on http://0.0.0.0:5000"
 
-## Acknowledgments
+### Task 3: Root Endpoint Test
+**Command**: `curl http://localhost:5000/` or browser visit
+**Screenshot**: Response showing "Emotion Detector running."
 
-- IBM Watson Natural Language Understanding API
-- Flask web framework
-- Bootstrap 5
-- IBM AI Engineering / Full Stack Developer Certificate program
+### Task 4: Emotion Detection - Happy Text
+**Command**: 
+```bash
+curl -X POST http://localhost:5000/emotionDetector -d "text=I am so happy!"
+```
+**Screenshot**: JSON response with emotion scores, joy should be dominant.
 
-## Support
+### Task 5: Emotion Detection - Sad Text
+**Command**: 
+```bash
+curl -X POST http://localhost:5000/emotionDetector -d "text=I feel sad and depressed."
+```
+**Screenshot**: JSON response with sadness as dominant emotion.
 
-Open an issue with details and reproduction steps.
+### Task 6: Empty Text Error Handling
+**Command**: 
+```bash
+curl -X POST http://localhost:5000/emotionDetector -d "text="
+```
+**Screenshot**: 400 status code with error JSON message.
 
----
+### Task 7: Running Tests
+**Command**: `pytest -v`
+**Screenshot**: All tests passing with green checkmarks.
 
-Built for the IBM AI Engineering / Full Stack Developer Certificate capstone.
+### Task 8: Pylint Score
+**Command**: `pylint server.py emotion_detector.py`
+**Screenshot**: Final score showing ≥ 8.0/10
 
+## 🛠️ Development
+
+### Adding New Features
+
+1. Add new functions to `emotion_detector.py`
+2. Create corresponding routes in `server.py`
+3. Write tests in `test_emotion_detector.py`
+4. Run tests and linting before committing
+
+### Code Style
+
+- Follow PEP 8 style guide
+- Use type hints where possible
+- Include docstrings for all functions
+- Keep functions under 50 lines when possible
+
+## 📝 License
+
+This project is part of the IBM Full-Stack Developer Coursera Specialization.
+
+## 👤 Author
+
+Created for IBM Full-Stack Developer Coursera Capstone Project.
+
+## 🙏 Acknowledgments
+
+- IBM Watson NLP Services
+- Coursera IBM Full-Stack Developer Specialization
